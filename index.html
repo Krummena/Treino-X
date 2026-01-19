@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Treinos - Vinícius & Bárbara</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #007bff; color: white; padding: 10px; text-align: center; }
+        nav { display: flex; justify-content: space-around; background-color: #ddd; padding: 10px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        section { padding: 20px; display: none; }
+        .active { display: block; }
+        .workout { margin-bottom: 20px; border-bottom: 1px solid #ccc; }
+        .exercise { margin: 10px 0; }
+        .log-input { display: flex; gap: 10px; margin-top: 5px; }
+        .history { margin-top: 20px; }
+        .video-link { color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>App de Treinos</h1>
+    </header>
+    <nav>
+        <button onclick="showUser('vinicius')">Vinícius</button>
+        <button onclick="showUser('barbara')">Bárbara</button>
+        <button onclick="showHistory()">Histórico</button>
+    </nav>
+    <section id="vinicius" class="user-section">
+        <h2>Treinos de Vinícius - Hipertrofia</h2>
+        <div class="workout">
+            <h3>TREINO A — Peito + Ombros + Tríceps</h3>
+            <div class="exercise">
+                <p>1) Supino reto (barra) — 4×6–10</p>
+                <a class="video-link" href="https://www.youtube.com/results?search_query=supino+reto+barra" target="_blank">Ver vídeo</a>
+                <div class="log-input"><input type="number" placeholder="Peso" id="vin-a1-weight"><input type="number" placeholder="Reps" id="vin-a1-reps"><button onclick="logExercise('vinicius', 'A1', 'Supino reto')">Registrar</button></div>
+            </div>
+            <!-- Adicione os outros exercícios de A aqui de forma similar -->
+            <!-- Exemplo para o próximo -->
+            <div class="exercise">
+                <p>2) Supino inclinado (halteres) — 3×8–12</p>
+                <a class="video-link" href="https://www.youtube.com/results?search_query=supino+inclinado+halteres" target="_blank">Ver vídeo</a>
+                <div class="log-input"><input type="number" placeholder="Peso" id="vin-a2-weight"><input type="number" placeholder="Reps" id="vin-a2-reps"><button onclick="logExercise('vinicius', 'A2', 'Supino inclinado')">Registrar</button></div>
+            </div>
+            <!-- Continue para 3,4,5,6,7 de A, e depois B, C, Full Body -->
+        </div>
+        <!-- Adicione seções para B, C, Full Body -->
+    </section>
+    <section id="barbara" class="user-section">
+        <h2>Treinos de Bárbara</h2>
+        <div class="workout">
+            <h3>FULL BODY A</h3>
+            <div class="exercise">
+                <p>1) Leg press — 3×10–12</p>
+                <a class="video-link" href="https://www.youtube.com/results?search_query=leg+press" target="_blank">Ver vídeo</a>
+                <div class="log-input"><input type="number" placeholder="Peso" id="bar-a1-weight"><input type="number" placeholder="Reps" id="bar-a1-reps"><button onclick="logExercise('barbara', 'A1', 'Leg press')">Registrar</button></div>
+            </div>
+            <!-- Adicione os outros de A e B -->
+        </div>
+        <!-- Seção para FULL BODY B -->
+    </section>
+    <section id="history">
+        <h2>Histórico</h2>
+        <div id="history-content"></div>
+    </section>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(() => console.log('SW registered')).catch(err => console.log('SW error', err));
+        }
+
+        function showUser(user) {
+            document.querySelectorAll('.user-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(user).classList.add('active');
+            document.getElementById('history').classList.remove('active');
+        }
+
+        function showHistory() {
+            document.querySelectorAll('.user-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('history').classList.add('active');
+            loadHistory();
+        }
+
+        function logExercise(user, exId, exName) {
+            const weight = document.getElementById(`${user.slice(0,3)}-${exId.toLowerCase()}-weight`).value;
+            const reps = document.getElementById(`${user.slice(0,3)}-${exId.toLowerCase()}-reps`).value;
+            if (!weight || !reps) return alert('Preencha peso e reps');
+            const date = new Date().toLocaleString();
+            const log = { user, exName, weight, reps, date };
+            let logs = JSON.parse(localStorage.getItem('workoutLogs')) || [];
+            logs.push(log);
+            localStorage.setItem('workoutLogs', JSON.stringify(logs));
+            alert('Registrado!');
+        }
+
+        function loadHistory() {
+            const logs = JSON.parse(localStorage.getItem('workoutLogs')) || [];
+            const content = document.getElementById('history-content');
+            content.innerHTML = '';
+            logs.forEach(log => {
+                const p = document.createElement('p');
+                p.textContent = `${log.user} - ${log.exName}: ${log.weight}kg x ${log.reps} reps em ${log.date}`;
+                content.appendChild(p);
+            });
+        }
+    </script>
+</body>
+</html>
